@@ -4,6 +4,8 @@ import cors from "cors";
 import morgan from "morgan";
 import { userRouter } from "./src/routes/userRoutes.js";
 import { authRouter } from "./src/routes/authRoutes.js";
+import { inventoryRouter } from "./src/routes/inventoryRoutes.js";
+import { rentalRouter } from "./src/routes/rentalRoutes.js";
 import errorMiddleware from "./src/middleware/errorMiddleware.js";
 import AppError from "./src/utils/AppError.js";
 
@@ -31,7 +33,8 @@ app.get('/api/health',(req,res) => {
 //Routes
 app.use('/api/users',userRouter);
 app.use('/api/auth',authRouter);
-
+app.use('/api/inventory',inventoryRouter);
+app.use('/api/rentals',rentalRouter);
 
 app.get('/',(req,res) => {
     res.send('Welcome to the Nextron LMS Backend Server');  

@@ -6,7 +6,7 @@ const authRouter = express.Router();
 authRouter.post('/signup',signup);
 authRouter.post('/login',login);
 authRouter.post('/forgotpassword',forgotPassword);
-authRouter.post('/resetpassword',resetPassword);
+authRouter.patch('/resetpassword/:token',resetPassword);
 
 
 

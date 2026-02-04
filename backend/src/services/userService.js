@@ -50,7 +50,7 @@ class UserService {
     async findUserByResetToken(token){
         const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
         const [user] = await db.select().from(users).where(eq(users.passwordResetToken,hashedToken))
-        if (!user || user.passwordResetExpires() < new Date()) return null;
+        if (!user || user.passwordResetExpires < new Date()) return null;
         return user;
 
     }
@@ -71,7 +71,7 @@ class UserService {
         await db.update(users).set({
             passwordResetToken:null,
             passwordResetExpires: null
-        }).where(users.id,userId)
+        }).where(eq(users.id,userId))
     }
 }
 
