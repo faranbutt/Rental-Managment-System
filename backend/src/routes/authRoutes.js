@@ -1,9 +1,9 @@
 import express from 'express';
-import { registerUser } from '../controllers/authController.js';
-import { getAllUsers } from '../controllers/userController.js';
+import {signup, login} from '../controllers/authController.js';
+
 const authRouter = express.Router();
 
-authRouter.post('/register',registerUser);
-authRouter.get('/all-users',getAllUsers);
+authRouter.post('/signup',signup);
+authRouter.post('/login',login);
 
 export {authRouter};
