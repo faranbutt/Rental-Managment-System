@@ -1,6 +1,8 @@
 import userService from "../services/userService.js";
 import AppError from "../utils/AppError.js";
 import jwt from 'jsonwebtoken';
+import sendEmail from "../utils/email.js";
+
 
 const signToken = (id) => {
     return jwt.sign({id},process.env.JWT_SECRET,{
@@ -10,9 +12,7 @@ const signToken = (id) => {
 };
 
 export const signup  = async (req,res) => {
-    console.log(req.body)
     const newUser = await userService.createUser(req.body);
-    console.log(newUser);
     const token = signToken(newUser.id);
     res.status(202).json({
         status: 'success',
@@ -39,3 +39,48 @@ export const login = async (req,res,next) => {
     })
 }
 
+
+export const forgotPassword = async (req,res,next) => {
+    const user = await userService.findUserbyEmail(req.body.email);
+    if (!user){
+        return next(new AppError("There is not such user with this email address",404))
+    }
+
+    const resetToken = await userService.createPasswordResetToken(user)
+    const resetURL = `${req.protocol}://${req.get('host')}/api/auth/resetPassword/${resetToken}`;
+    const message = `Forgot your password? Submit a PATCH request with your new password to ${resetURL}.\nIf you didn't forget the password please ignore thie email`
+    try{
+        await sendEmail({
+            email: user.email,
+            subject: "Your password reset token (valid for 10 min)",
+            message
+        })
+        res.status(200).json({
+            status: 'success',
+            message:"Token sent to email!"
+        })
+    }catch(err){
+        await userService.resetUserPassword(user.id);
+        return next(new AppError("There was an error sending the email. Try again later!",500));
+    }
+    res.status(200).json({
+        status:'success',
+        message:'Token sent to email',
+        resetToken
+    })
+}
+
+
+export const resetPassword = async (req,res,next) => {
+    const user = await userService.findUserByResetToken(req.params.token);
+    if (!user){
+        return next(new AppError("Token is invalid or has expired",400))
+    }
+    await userService.resetUserPassword(user.id,req.body.password);
+    const token = signToken(user.id);
+    res.status(200).json({
+        status:'success',
+        token
+    })
+
+}
