@@ -2,7 +2,7 @@ import {db} from '../db/index.js';
 import { rentals, rentalItems } from '../models/rentalSchema.js';
 import { eq } from 'drizzle-orm';
 import inventoryService from './inventoryService.js';
-
+import { invoices } from '../models/invoiceSchema.js';
 class RentalService {
 
     async createQuotation(rentalData, items){
@@ -30,6 +30,35 @@ class RentalService {
 
     async getAllRentals(){
         return await db.select().from(rentals);
+    }
+
+    async completeRental(rentalId){
+        return await db.transaction(async (tx) => {
+            const [rental] = await tx.select().from(rentals).where(eq(rentals.id,rentalId));
+            if (!rental) throw new Error("Rental not found");
+            if (rental.status === 'completed') throw new Error("Rental Already completed");
+
+            const items = await tx.select().from(rentalItems).where(eq(rentalItems.rentalId,rentalId));
+
+
+            for (const item of items){
+                await inventoryService.releaseStock(tx,item.inventoryId,item.quantity);
+
+            }
+
+            await tx.insert(invoices).values({
+                rentalId: rental.id,
+                invoiceNumber: `INV-${rental.orderNumber}-${Date.now()}`,
+                amountPaid: '0.00',
+                dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+
+            })
+            const [updated] = await tx.update(rentals)
+                                      .set({status:"completed"})
+                                      .where(eq(rentals.id,rentalId))
+                                      .returning();
+            return updated;
+        } )
     }
 
 } 

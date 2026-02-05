@@ -1,5 +1,5 @@
 import { pgTable,serial, integer, text, timestamp, decimal, pgEnum } from "drizzle-orm/pg-core";
-import {users} from '../models/userSchema.js';
+import {users} from './userSchema.js';
 import { inventory } from "./inventorySchema.js";
 
 

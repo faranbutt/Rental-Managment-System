@@ -1,5 +1,7 @@
 import rentalService from "../services/rentalService.js";
 import AppError from "../utils/AppError.js";
+import pdfService from "../services/pdfService.js";
+
 
 export const createQuotation = async (req,res,next) => {
     try{
@@ -50,5 +52,35 @@ export const getAllRentals = async (req,res, next) => {
         })
     }catch(err){
         next(new AppError(err.message,400))
+    }
+
+}
+
+
+export const completedRental = async(req,res,next) => {
+    try{
+        const {id} = req.params;
+        const rental = await rentalService.completeRental(id);
+        res.status(200).json({
+            status: 'success',
+            message: "Rental complete and stock returned to inventory",
+            data: {rental}
+        })
+    }catch(err){
+        next(new AppError(err.message,400))
+    }
+}
+
+
+export const downloadInvoice = async (req,res,next) => {
+    try{
+        const {id} = req.params;
+        res.setHeader("Content-Type",'application/pdf');
+        res.setHeader('Content-Disposition',`attachement; filenname=invoice-${id}.pdf`);
+        await pdfService.generateInvoice(parseInt(id),res);
+        
+
+    }catch(err){
+        next(new AppError(err.message, 400))
     }
 }

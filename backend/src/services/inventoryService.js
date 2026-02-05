@@ -1,6 +1,8 @@
 import { inventory } from "../models/inventorySchema.js";
 import {db} from '../db/index.js';
 import { eq, sql } from "drizzle-orm";
+import { rentalItems } from "../models/rentalSchema.js";
+
 
 class InventoryService {
     async createItem(itemData) {
@@ -41,6 +43,22 @@ class InventoryService {
         return await tx.update(inventory)
                         .set({availableStock: sql`${inventory.availableStock} + ${quantity}`})
                         .where((eq(inventory.id,itemId)))
+    }
+
+    async completeRental(rentalId){
+        return await db.transaction(async (tx) => {
+            const items = await tx.select().from(rentalItems).where(eq(rentalItems.id,rentalId));
+            for (const item in items){
+                await this.releaseStock(tx,item.inventoryId,item.quantity);
+
+            }
+
+            const [updated] = await tx.update(rentals)
+                                      .set({status:"completed"})
+                                      .where(eq(rentals.id,rentalId))
+                                      .returning();
+            return updated;
+        } )
     }
 }
 
