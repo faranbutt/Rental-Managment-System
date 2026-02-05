@@ -42,13 +42,12 @@ export const login = async (req,res,next) => {
 
 export const forgotPassword = async (req, res, next) => {
     const user = await userService.findUserbyEmail(req.body.email);
-    
     if (!user) {
         return next(new AppError("There is no user with this email address", 404));
     }
 
     const resetToken = await userService.createPasswordResetToken(user);
-    const resetURL = `${req.protocol}://${req.get('host')}/api/auth/resetPassword/${resetToken}`;
+    const resetURL = `http://localhost:3000/reset-password/${resetToken}`;
     const message = `Forgot your password? Submit a PATCH request with your new password to ${resetURL}.\nIf you didn't forget the password, please ignore this email.`;
 
     try {

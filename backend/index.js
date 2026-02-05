@@ -6,6 +6,7 @@ import { userRouter } from "./src/routes/userRoutes.js";
 import { authRouter } from "./src/routes/authRoutes.js";
 import { inventoryRouter } from "./src/routes/inventoryRoutes.js";
 import { rentalRouter } from "./src/routes/rentalRoutes.js";
+import { dashboardRouter } from "./src/routes/dashboardRoutes.js";
 import errorMiddleware from "./src/middleware/errorMiddleware.js";
 import AppError from "./src/utils/AppError.js";
 
@@ -35,7 +36,7 @@ app.use('/api/users',userRouter);
 app.use('/api/auth',authRouter);
 app.use('/api/inventory',inventoryRouter);
 app.use('/api/rentals',rentalRouter);
-
+app.use('/api/dashboard',dashboardRouter);
 app.get('/',(req,res) => {
     res.send('Welcome to the Nextron LMS Backend Server');  
 });

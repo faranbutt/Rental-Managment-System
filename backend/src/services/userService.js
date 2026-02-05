@@ -21,6 +21,8 @@ class UserService {
         const {password, ...userWithoutPassword} = newUser;
         return userWithoutPassword;
 
+        
+
     }
     async findUserbyEmail(email){
         const [user] = await db.select().from(users).where(eq(users.email,email)).limit(1);
