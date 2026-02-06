@@ -82,3 +82,13 @@ export const resetPassword = async (req,res,next) => {
     })
 
 }
+
+
+export const personDetails = async(req,res,next) => {
+    res.status(200).json({
+        status: 'success',
+        data: {
+            user: req.user
+        }
+    })
+}

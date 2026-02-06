@@ -30,6 +30,14 @@ export const authService = {
         return response.data;
     },
 
+    async getMe(){
+        const token = this.getToken();
+        if (!token) return null;
+        const response = await axios.get(`${API_URL}/auth/me`,{
+            headers: {Authorization: `Bearer ${token}`}
+        });
+        return response.data.data.user;
+    },
 
     logout(){
         localStorage.removeItem('token');
