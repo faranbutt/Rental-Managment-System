@@ -14,7 +14,7 @@ A modern, full-stack **Rental Management System** built with Next.js, Electron, 
 - **📝 Order & Rental Processing** - Create and manage rental agreements and orders
 - **🧾 Invoice Generation** - Auto-generate professional invoices with payment tracking
 - **💬 Quotation System** - Create and send custom quotes to clients
-- **💻 Cross-Platform Desktop App** - Works on Windows, macOS, and Linux via Electron
+- **💻 Cross-Platform App** - Works on Windows  via Electron and on Web via Next.js
 - **🔒 Secure Authentication** - JWT-based login with role-based access control
 ---
 
